@@ -117,8 +117,9 @@ export function Donut({
   const lengths = splitWithMinimum(shown.map((i) => i.value), circumference, 6);
   const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, n) => sum + n, 0));
 
+  // In a narrow column the legend goes under the ring, so that its labels are never cut.
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
       <div className="relative size-32 shrink-0">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={shown.map((i) => `${i.label}: ${i.value}`).join(", ")}>
           <circle cx="50" cy="50" r={radius} fill="none" stroke="var(--elevated)" strokeWidth="14" />
@@ -144,7 +145,7 @@ export function Donut({
           <span className="text-[0.6875rem] tracking-wide text-subtle uppercase">{unit}</span>
         </div>
       </div>
-      <ul className="min-w-0 flex-1 space-y-2.5 text-sm">
+      <ul className="min-w-50 flex-1 space-y-2.5 text-sm">
         {shown.map((item, i) => (
           <li key={item.label} className="flex items-center gap-2">
             <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
