@@ -1,4 +1,4 @@
-import { wholePercentages } from "@/lib/format";
+import { splitWithMinimum, wholePercentages } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Horizontal bars, pure CSS: no client JS, great for genres and platforms. */
@@ -113,7 +113,8 @@ export function Donut({
   const circumference = 2 * Math.PI * radius;
   const gap = shown.length > 1 ? 1.5 : 0;
   const shares = wholePercentages(shown.map((i) => i.value));
-  const lengths = shown.map((item) => (item.value / total) * circumference);
+  // Tiny slices are widened on the drawing only: the legend keeps the true shares.
+  const lengths = splitWithMinimum(shown.map((i) => i.value), circumference, 6);
   const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, n) => sum + n, 0));
 
   return (

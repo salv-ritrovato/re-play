@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { companySearchText, splitDevelopers } from "../src/lib/developers";
-import { formatRating, formatRelease, ratingTier, wholePercentages } from "../src/lib/format";
+import { formatRating, formatRelease, ratingTier, splitWithMinimum, wholePercentages } from "../src/lib/format";
 
 // Pure formatting rules, no browser.
 test.describe("rating format", () => {
@@ -59,5 +59,20 @@ test.describe("company names", () => {
     for (const field of ["Iggymob Co.,Ltd", "Mad Dog Games, LLC", "2K Australia; Gearbox Software"]) {
       for (const name of splitDevelopers(field)) expect(field).toContain(companySearchText(name));
     }
+  });
+});
+
+test.describe("ring slices", () => {
+  test("tiny slices get the minimum, the others shrink in proportion, and the whole stays the same", () => {
+    const parts = splitWithMinimum([78, 23, 1, 1], 250, 6);
+    expect(parts[2]).toBe(6);
+    expect(parts[3]).toBe(6);
+    expect(parts[0] / parts[1]).toBeCloseTo(78 / 23);
+    expect(parts.reduce((sum, n) => sum + n, 0)).toBeCloseTo(250);
+  });
+
+  test("with no tiny slice nothing changes, and too many of them share the ring equally", () => {
+    expect(splitWithMinimum([3, 1], 100, 6)).toEqual([75, 25]);
+    expect(splitWithMinimum([50, 1, 1], 12, 6)).toEqual([4, 4, 4]);
   });
 });

@@ -53,6 +53,23 @@ export function wholePercentages(values: number[]): number[] {
   return result;
 }
 
+/**
+ * Splits `length` in proportion to the values, but gives no part less than `min`, so that a 1% slice of a ring is
+ * still visible. What the small parts gain is taken from the others, in proportion. Every value must be above zero.
+ */
+export function splitWithMinimum(values: number[], length: number, min: number): number[] {
+  if (values.length * min >= length) return values.map(() => length / values.length);
+  const raised = new Set<number>();
+  for (;;) {
+    const rest = length - raised.size * min;
+    const total = values.reduce((sum, v, i) => (raised.has(i) ? sum : sum + v), 0);
+    const parts = values.map((v, i) => (raised.has(i) ? min : (v / total) * rest));
+    const short = parts.findIndex((p, i) => !raised.has(i) && p < min);
+    if (short === -1) return parts;
+    raised.add(short);
+  }
+}
+
 export function formatRating(value: number | null | undefined): string {
   if (value === null || value === undefined) return "-";
   const text = Number(value).toFixed(1);
