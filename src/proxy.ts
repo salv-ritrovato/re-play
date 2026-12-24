@@ -36,17 +36,24 @@ export async function proxy(request: NextRequest) {
     loginUrl.pathname = "/login";
     loginUrl.search = "";
     loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+    return redirectKeepingCookies(loginUrl, response);
   }
 
   if (data.user && pathname === "/login") {
     const adminUrl = request.nextUrl.clone();
     adminUrl.pathname = "/admin";
     adminUrl.search = "";
-    return NextResponse.redirect(adminUrl);
+    return redirectKeepingCookies(adminUrl, response);
   }
 
   return response;
+}
+
+/** A redirect is a new response: carry over the session cookies Supabase may have just refreshed. */
+function redirectKeepingCookies(url: URL, from: NextResponse) {
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return redirect;
 }
 
 export const config = {

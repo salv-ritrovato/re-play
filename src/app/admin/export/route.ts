@@ -2,6 +2,22 @@ import { NextResponse } from "next/server";
 import { assertOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
+/** Supabase caps the rows of one answer (1000 by default): read the table a chunk at a time until it is done. */
+async function allGames(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const rows: unknown[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from("games")
+      .select("*, genres:game_genres(genre:genres(name)), platforms:game_platforms(platform:platforms(name))")
+      .order("created_at", { ascending: true })
+      .order("id")
+      .range(rows.length, rows.length + 999);
+    if (error) return { data: null, error };
+    if (data.length === 0) return { data: rows, error: null };
+    rows.push(...data);
+  }
+}
+
 /**
  * A backup of the whole archive as one JSON file: every game with all its fields (reviews in both languages,
  * pros and cons, genres and platforms by name), plus the genres and platforms lists. Only the owner can
@@ -16,11 +32,7 @@ export async function GET() {
 
   const supabase = await createClient();
   const [games, genres, platforms] = await Promise.all([
-    supabase
-      .from("games")
-      .select("*, genres:game_genres(genre:genres(name)), platforms:game_platforms(platform:platforms(name))")
-      .order("created_at", { ascending: true })
-      .limit(5000),
+    allGames(supabase),
     supabase.from("genres").select("name, slug").order("name"),
     supabase.from("platforms").select("name, slug").order("name"),
   ]);

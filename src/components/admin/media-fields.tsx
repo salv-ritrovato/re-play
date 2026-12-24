@@ -100,6 +100,9 @@ export function MediaFields({
           type="file"
           accept="image/jpeg,image/png,image/webp,image/avif"
           className="sr-only"
+          // The button below is the control: keep the hidden input out of the keyboard and screen reader order.
+          tabIndex={-1}
+          aria-hidden
           onChange={(e) => pickCover(e.target.files)}
         />
         <div className="flex flex-wrap gap-2">

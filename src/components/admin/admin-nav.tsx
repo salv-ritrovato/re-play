@@ -31,11 +31,11 @@ export function AdminNav({
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground",
+              "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground",
               isActive && "bg-elevated text-foreground",
             )}
           >
-            <Icon className="size-4" />
+            <Icon className="size-4 max-[359px]:hidden" />
             {item.label}
           </Link>
         );

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { companySearchText, splitDevelopers } from "../src/lib/developers";
 import { formatRating, formatRelease, ratingTier, wholePercentages } from "../src/lib/format";
 
 // Pure formatting rules, no browser.
@@ -49,6 +50,14 @@ test.describe("percentages", () => {
     expect(wholePercentages([0, 0])).toEqual([0, 0]);
     for (const values of [[7, 7, 7, 7, 7, 7, 7], [1, 2, 3, 4, 5, 6, 7, 8, 9], [97, 1, 1, 1], [33, 33, 34], [2, 2, 2, 1, 1, 1, 1]]) {
       expect(wholePercentages(values).reduce((sum, n) => sum + n, 0)).toBe(100);
+    }
+  });
+});
+
+test.describe("company names", () => {
+  test("the database search text is found in the field even without a space before the suffix", () => {
+    for (const field of ["Iggymob Co.,Ltd", "Mad Dog Games, LLC", "2K Australia; Gearbox Software"]) {
+      for (const name of splitDevelopers(field)) expect(field).toContain(companySearchText(name));
     }
   });
 });

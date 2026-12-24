@@ -14,6 +14,16 @@ test.describe("responsive layouts", () => {
     });
   }
 
+  // The smallest phones are narrower than any of the emulated devices.
+  for (const path of ["/library", "/reviews"]) {
+    test(`no horizontal overflow on ${path} at 320px`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await expectNoHorizontalScroll(page);
+    });
+  }
+
   test("statistics charts never show a vertical scrollbar", async ({ page }) => {
     await page.goto("/statistics");
     await page.waitForLoadState("networkidle");

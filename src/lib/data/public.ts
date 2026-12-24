@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { splitDevelopers } from "@/lib/developers";
+import { companySearchText, splitDevelopers } from "@/lib/developers";
 import { excerpt, slugify } from "@/lib/format";
 import { createPublicClient } from "@/lib/supabase/public";
 import { LAUNCHER_NAME } from "@/lib/types";
@@ -310,7 +310,7 @@ async function companyGames(field: "developer" | "publisher", slug: string): Pro
   const [name] = [...spellings.entries()].sort((a, b) => b[1] - a[1])[0];
 
   // 2. Narrow down in the database, then keep only games where it really is one of the studios.
-  const pattern = `%${name.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const pattern = `%${companySearchText(name).replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const { data, error } = await supabase
     .from("games")
     .select(SUMMARY_SELECT)

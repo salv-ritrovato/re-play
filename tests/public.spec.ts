@@ -164,7 +164,7 @@ test.describe("public navigation", () => {
     const expected = {
       Steam: "https://steamcommunity.com/profiles/76561198066959401/",
       Instagram: "https://www.instagram.com/salv.ritrovato/",
-      AniList: "https://anilist.co/home",
+      AniList: "https://anilist.co/user/HEAVXNAWAITS/",
       inLumine: "https://www.inlumine.it/",
     };
     for (const [name, href] of Object.entries(expected)) {

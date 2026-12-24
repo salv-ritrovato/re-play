@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Download, Gamepad2, Pencil, Plus } from "lucide-react";
 import { Suspense } from "react";
 import { AdminGamesFilters } from "@/components/admin/admin-games-filters";
@@ -56,7 +57,7 @@ async function GamesTable({ searchParams }: { searchParams: PageProps<"/admin/ga
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const status = one(raw.status);
   const missing = one(raw.missing);
-  const page = Math.max(1, Number(one(raw.page)) || 1);
+  const page = Math.min(100_000, Math.max(1, Math.floor(Number(one(raw.page)) || 1)));
 
   const { rows, total } = await listAdminGames({
     q: one(raw.q)?.slice(0, 100),
@@ -64,6 +65,16 @@ async function GamesTable({ searchParams }: { searchParams: PageProps<"/admin/ga
     missing: missing === "cover" || missing === "review" ? missing : undefined,
     page,
   });
+
+  // Past the last page (an old link, or the only game on it was just deleted): back to the first one.
+  if (rows.length === 0 && page > 1) {
+    const qs = new URLSearchParams();
+    for (const key of ["q", "status", "missing"]) {
+      const value = one(raw[key]);
+      if (value) qs.set(key, value);
+    }
+    redirect(qs.size ? `/admin/games?${qs}` : "/admin/games");
+  }
 
   if (rows.length === 0) {
     return (
@@ -103,7 +114,7 @@ async function GamesTable({ searchParams }: { searchParams: PageProps<"/admin/ga
                 <TableCell>
                   <GameCover title={g.title} path={g.cover_path} blur={g.cover_blur} sizes="48px" zoom={false} className="w-10 rounded-sm" />
                 </TableCell>
-                <TableCell className="max-w-0 min-w-40 whitespace-normal [overflow-wrap:anywhere]">
+                <TableCell className="max-w-0 min-w-32 sm:min-w-40 whitespace-normal [overflow-wrap:anywhere]">
                   <Link href={`/admin/games/${g.id}/edit`} className="font-medium hover:underline">
                     {g.title}
                   </Link>

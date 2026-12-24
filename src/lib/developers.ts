@@ -28,6 +28,14 @@ export function splitDevelopers(value: string | null | undefined): string[] {
   });
 }
 
+/**
+ * The part of a company name that appears exactly as typed in the field, to narrow a database search.
+ * splitDevelopers rewrites what follows a comma ("Co.,Ltd" reads "Co., Ltd"), so only the part before it is safe.
+ */
+export function companySearchText(name: string): string {
+  return name.split(",")[0];
+}
+
 /** Address of the page that lists everything released by this publisher (null when the name has no letters). */
 export function publisherHref(name: string): string | null {
   const slug = slugify(name);

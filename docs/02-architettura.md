@@ -210,7 +210,7 @@ gioco a caso già in anticipo.
 ## Recensioni bilingue
 
 - Colonne `review_en` e `review_it`; vincolo "entrambe o nessuna" nel database e `refine` nello schema Zod.
-- `ReviewTabs` (scheda gioco) e selezione `?lang=it` (pagina Reviews); helper `reviewFor` in `src/lib/types.ts`.
+- `ReviewTabs` (scheda gioco) e selezione `?lang=it` (pagina Reviews).
 
 ## Statistiche
 

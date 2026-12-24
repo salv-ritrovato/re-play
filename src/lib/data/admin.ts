@@ -82,12 +82,14 @@ export async function listAdminGames(params: {
   if (params.missing === "review") query = query.or("review_en.is.null,review_en.eq.");
 
   const { data, count, error } = await query;
+  // PGRST103: the page asked for is past the last row. That is an empty page, not a failure.
+  if (error?.code === "PGRST103") return { rows: [] as AdminGameRow[], total: 0 };
   if (error) throw new Error(`[listAdminGames] ${error.message}`);
   return { rows: (data ?? []) as AdminGameRow[], total: count ?? 0 };
 }
 
 export async function getGameForEdit(id: string): Promise<GameDetail | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("games")

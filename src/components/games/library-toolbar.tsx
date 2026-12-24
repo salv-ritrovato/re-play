@@ -123,7 +123,7 @@ export function LibraryToolbar({
             onValueChange={(v) => update({ sort: v === defaultSort ? null : v })}
             options={sortOptions}
             aria-label="Sort by"
-            className="h-10 w-48"
+            className="h-10 w-48 min-w-0"
           />
 
           {mode === "reviews" && (
@@ -251,7 +251,8 @@ function FilterSheet({
     <Sheet>
       <SheetTrigger render={<Button variant="outline" className="h-10 gap-2" />}>
         <SlidersHorizontal />
-        Filters
+        {/* The smallest phones have room for the icon only. */}
+        <span className="max-[359px]:sr-only">Filters</span>
         {activeCount > 0 && (
           <span className="grid size-5 place-items-center rounded-full bg-foreground text-[0.6875rem] font-semibold text-background">
             {activeCount}

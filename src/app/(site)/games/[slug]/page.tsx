@@ -253,24 +253,27 @@ function PlayedVia({ game }: { game: GameDetail }) {
 }
 
 function ProsCons({ title, items, tone }: { title: string; items: string[]; tone: "pro" | "con" }) {
-  if (items.length === 0) return <div />;
   return (
     <div>
       <h3 className="eyebrow mb-3">{title}</h3>
-      <ul className="space-y-2.5">
-        {items.map((item, i) => (
-          <li key={i} className="flex gap-3 text-sm leading-relaxed text-foreground/90">
-            {/* "+" answers "-": the glyph carries the meaning visually, the heading does for screen readers */}
-            <span
-              aria-hidden
-              className={`w-3 shrink-0 text-center font-semibold select-none ${tone === "pro" ? "text-positive" : "text-destructive"}`}
-            >
-              {tone === "pro" ? "+" : "-"}
-            </span>
-            {item}
-          </li>
-        ))}
-      </ul>
+      {items.length === 0 ? (
+        <p className="text-sm leading-relaxed text-muted-foreground">Nothing worth mentioning</p>
+      ) : (
+        <ul className="space-y-2.5">
+          {items.map((item, i) => (
+            <li key={i} className="flex gap-3 text-sm leading-relaxed text-foreground/90">
+              {/* "+" answers "-": the glyph carries the meaning visually, the heading does for screen readers */}
+              <span
+                aria-hidden
+                className={`w-3 shrink-0 text-center font-semibold select-none ${tone === "pro" ? "text-positive" : "text-destructive"}`}
+              >
+                {tone === "pro" ? "+" : "-"}
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

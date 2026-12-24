@@ -169,10 +169,3 @@ export const REVIEW_SORT_OPTIONS = [
 export const LANGS = ["en", "it"] as const;
 export type Lang = (typeof LANGS)[number];
 export const LANG_LABEL: Record<Lang, string> = { en: "English", it: "Italiano" };
-
-export function reviewFor(
-  game: { review_en: string | null; review_it: string | null },
-  lang: Lang,
-): string | null {
-  return (lang === "it" ? game.review_it : game.review_en) || null;
-}

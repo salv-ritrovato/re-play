@@ -152,7 +152,10 @@ export async function saveGame(
     console.error("[saveGame] post-write step failed", e);
     // Nothing after the cover row update can throw, so a failure means the new file is not in use: drop it.
     await removeObjects(supabase, uploaded);
-    if (!isEdit) {
+    if (isEdit) {
+      // The row is already updated: the public pages must not keep showing the old one.
+      invalidate(v.slug, previous?.slug);
+    } else {
       // Don't leave a half-created record behind.
       await supabase.from("games").delete().eq("id", gameId);
     }
@@ -300,11 +303,17 @@ async function replaceLinks(
   gameId: string,
   ids: string[],
 ) {
-  const del = await supabase.from(table).delete().eq("game_id", gameId);
-  if (del.error) throw del.error;
-  if (ids.length === 0) return;
-  const ins = await supabase
-    .from(table)
-    .insert([...new Set(ids)].map((id) => ({ game_id: gameId, [column]: id })));
-  if (ins.error) throw ins.error;
+  // Add first, remove after: if either step fails the game still has its links.
+  const wanted = [...new Set(ids)];
+  if (wanted.length > 0) {
+    const added = await supabase.from(table).upsert(
+      wanted.map((id) => ({ game_id: gameId, [column]: id })),
+      { onConflict: `game_id,${column}`, ignoreDuplicates: true },
+    );
+    if (added.error) throw added.error;
+  }
+  let stale = supabase.from(table).delete().eq("game_id", gameId);
+  if (wanted.length > 0) stale = stale.not(column, "in", `(${wanted.join(",")})`);
+  const removed = await stale;
+  if (removed.error) throw removed.error;
 }
